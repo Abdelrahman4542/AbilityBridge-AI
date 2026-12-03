@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#15191b">
+  <title>AbilityBridge AI</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="#home" aria-label="AbilityBridge AI home">
+        AbilityBridge AI
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="#home" data-mode="home">Dashboard</a>
+        <a href="#sign" data-mode="sign">Signs</a>
+        <a href="#vision" data-mode="vision">Objects</a>
+        <a href="#ocr" data-mode="ocr">Text reader</a>
+      </nav>
+      <button type="button" class="quiet settings-toggle" id="settings-open" aria-haspopup="dialog">Settings</button>
+    </div>
+  </header>
+
+  <main class="shell" id="main" tabindex="-1">
+    <section id="dashboard" aria-labelledby="dashboard-title">
+      <div class="intro">
+        <h1 id="dashboard-title" tabindex="-1">Dashboard</h1>
+      </div>
+      <div class="module-grid">
+        <a class="panel module-card" href="#sign">
+          <h2>Sign recognition</h2>
+          <p>Recognize static Arabic signs from a camera or photo and add them to editable text.</p>
+        </a>
+        <a class="panel module-card" href="#vision">
+          <h2>Object detection</h2>
+          <p>Identify objects in a photo or live camera feed and hear the scene described in Arabic.</p>
+        </a>
+        <a class="panel module-card" href="#ocr">
+          <h2>Text reader</h2>
+          <p>Extract printed Arabic or English from an image, edit it, and read it aloud.</p>
+        </a>
+      </div>
+    </section>
+
+    <div id="tool-view" hidden>
+      <section class="intro" aria-labelledby="tool-title">
+        <h1 id="tool-title" tabindex="-1">Turn signs into text</h1>
+        <p id="tool-description">Recognize a static Arabic sign from your camera or a photo.</p>
+      </section>
+
+      <div class="workspace">
+        <section class="panel source" aria-labelledby="source-title">
+          <div class="panel-heading">
+            <div><h2 id="source-title">Image</h2><p id="source-hint">Keep your hand visible and centered in the frame.</p></div>
+            <span id="source-badge" class="badge" hidden></span>
+          </div>
+          <div class="preview" id="preview">
+            <div class="placeholder" id="placeholder">
+              <span>No image selected</span>
+            </div>
+            <video id="video" autoplay playsinline muted hidden aria-label="Camera preview"></video>
+            <img id="image" alt="Uploaded image preview" hidden>
+            <canvas id="overlay" hidden aria-hidden="true"></canvas>
+          </div>
+          <div class="actions source-actions">
+            <button type="button" class="primary" id="camera">Start camera</button>
+            <button type="button" id="upload">Upload image</button>
+            <input type="file" id="file" accept="image/jpeg,image/png,image/webp" hidden>
+            <button type="button" id="analyze" hidden>Analyze image</button>
+          </div>
+          <p class="status" id="status" role="status"></p>
+        </section>
+
+        <section class="panel result" aria-labelledby="result-title">
+          <div class="panel-heading"><div><h2 id="result-title">Detected sign</h2><p id="result-hint">Review the result before adding it to your text.</p></div></div>
+          <div id="sign-result">
+            <div class="prediction">
+              <span class="letter" id="letter" lang="ar">—</span>
+              <div><strong id="prediction-label">Waiting for an image</strong><p id="confidence"></p></div>
+            </div>
+            <button type="button" class="add" id="add" disabled>Add sign</button>
+            <div class="editor">
+              <label for="transcript">Your text</label>
+              <textarea id="transcript" rows="3" dir="auto" placeholder="Add signs or type here."></textarea>
+              <div class="actions compact">
+                <button type="button" class="quiet" id="space">Space</button>
+                <button type="button" class="quiet" id="backspace">Backspace</button>
+                <button type="button" class="quiet" id="clear">Clear</button>
+              </div>
+            </div>
+          </div>
+          <div id="vision-result" hidden>
+            <label class="auto-speak"><input id="auto-speak" type="checkbox" checked> Auto-describe in Arabic</label>
+            <p class="empty" id="vision-empty">Detected objects will appear here.</p>
+            <ul id="objects" class="objects"></ul>
+            <details class="advanced">
+              <summary>Find specific objects</summary>
+              <label for="prompts">Object names in English</label>
+              <input id="prompts" type="text" dir="ltr" placeholder="backpack, keys">
+              <button type="button" id="prompt-search" disabled>Search image</button>
+              <p>Custom search requires the <bdi>Transformers</bdi> package and a one-time model download.</p>
+            </details>
+          </div>
+          <div id="ocr-result" hidden>
+            <label for="ocr-text">Recognized text</label>
+            <textarea id="ocr-text" rows="9" dir="auto" placeholder="Recognized Arabic or English text will appear here."></textarea>
+          </div>
+          <div class="actions result-actions">
+            <button type="button" class="positive" id="speak" disabled>Read aloud</button>
+            <button type="button" id="stop-speech" disabled>Stop reading</button>
+          </div>
+          <p class="status" id="speech-status" role="status"></p>
+        </section>
+      </div>
+    </div>
+
+    <footer>Images are processed on this device.</footer>
+  </main>
+
+  <dialog id="settings" aria-labelledby="settings-title">
+    <form method="dialog">
+      <div class="dialog-heading"><h2 id="settings-title">Settings</h2><button type="submit" class="quiet">Close</button></div>
+      <label for="theme">Appearance</label>
+      <select id="theme"><option value="dark">Dark</option><option value="light">Light</option></select>
+      <label for="font">Text size</label>
+      <select id="font"><option value="standard">Standard</option><option value="large">Large</option></select>
+      <label for="threshold">Minimum sign confidence</label>
+      <select id="threshold">
+        <option value="0.3">30%</option><option value="0.35">35%</option><option value="0.4">40%</option>
+        <option value="0.45">45%</option><option value="0.5">50%</option><option value="0.55">55%</option>
+        <option value="0.65">65%</option><option value="0.8">80%</option>
+      </select>
+      <label for="camera-facing">Preferred camera</label>
+      <select id="camera-facing"><option value="user">Front</option><option value="environment">Rear</option></select>
+      <label for="voice">Voice source</label>
+      <select id="voice"><option value="device">Device voice</option><option value="online">Online Arabic and English voices</option></select>
+      <p>The online voice sends spoken text to Microsoft, including automatic descriptions when enabled. Images stay on this device.</p>
+    </form>
+  </dialog>
+</body>
+</html>

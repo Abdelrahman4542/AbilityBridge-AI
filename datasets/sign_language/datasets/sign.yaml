@@ -1,0 +1,6 @@
+# AbilityBridge AI - ArSL 2022 YOLO dataset
+path: .
+train: train/images
+val: valid/images
+nc: 32
+names: ['ain', 'al', 'aleff', 'bb', 'dal', 'dha', 'dhad', 'fa', 'gaaf', 'ghain', 'ha', 'haa', 'jeem', 'kaaf', 'khaa', 'la', 'laam', 'meem', 'nun', 'ra', 'saad', 'seen', 'sheen', 'ta', 'taa', 'thaa', 'thal', 'toot', 'waw', 'ya', 'yaa', 'zay']

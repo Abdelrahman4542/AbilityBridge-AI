@@ -1,0 +1,27 @@
+
+# Virtual environments
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# General cache files
+.cache/
+*.cache
+*.cache.npy
+**/labels.cache
+
+# YOLO training runs
+models/arabic_sign_yolo/runs/
+
+# Temporary configuration
+models/arabic_sign_yolo/dataset_resolved.yaml
+setup_log.txt
+
+# Secrets
+.env
+.env.*
+!.env.example
